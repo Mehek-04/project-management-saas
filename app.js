@@ -8,7 +8,8 @@ const seed = [
 ];
 const stages = [['todo', 'To do'], ['doing', 'In progress'], ['done', 'Completed']];
 let tasks;
-try { tasks = JSON.parse(localStorage.getItem('flowboard-tasks')) || seed; }
+const validTask = task => task && Number.isFinite(task.id) && typeof task.title === 'string' && task.title.trim() && typeof task.owner === 'string' && task.owner.trim() && ['Low', 'Medium', 'High'].includes(task.priority) && ['todo', 'doing', 'done'].includes(task.status);
+try { const stored = JSON.parse(localStorage.getItem('flowboard-tasks')); tasks = Array.isArray(stored) ? stored.filter(validTask) : seed; }
 catch { tasks = seed; }
 const board = document.querySelector('#board');
 function save() {
@@ -77,7 +78,7 @@ document.querySelector('#task-form').addEventListener('submit', event => {
   event.preventDefault();
   const title = document.querySelector('#task-title').value.trim();
   const owner = document.querySelector('#task-owner').value.trim();
-  if (!title || !owner) return;
+  if (!title || title.length > 120 || !owner || owner.length > 60) return;
   tasks.unshift({
     id: Date.now(),
     title,
